@@ -75,6 +75,22 @@ forwarding contract: they can include free-form props, DOM labels or URLs. Do no
 wire their raw console/dataLayer payloads into the events service. Migrate each
 producer to fixed semantic events or this collector and test its host wiring.
 
+### Legacy sink failures
+
+Starting in 1.2.0, `track`, `trackPerf` and `page` drop a handoff if the
+configured sink throws synchronously. Earlier versions let the exception escape.
+Callers that used a thrown error as a delivery signal must handle failures
+inside their sink. A normal return does not confirm delivery. There is no retry,
+error logging or fallback forwarding. Sinks remain responsible for handling
+asynchronous failures. A missing `page` method is still a no-op.
+
+`withInteractionTracking` keeps its existing event filters. A failing sink no
+longer surfaces a window error during interaction capture. This protection does
+not catch errors from application handlers. The host can replace a sink with
+`setAnalyticsSink` or restore the prior package pin. The host still evaluates
+`platform.analytics.semantic-journeys.enabled` and consent before installing
+optional collectors. This change installs no collectors and grants no access.
+
 ## Demo
 
 ```bash

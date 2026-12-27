@@ -12,7 +12,9 @@ The format is based on **[Keep a Changelog](https://keepachangelog.com/en/1.1.0/
   - (placeholder)
 
 - **Changed**
-  - (placeholder)
+  - `track`, `trackPerf` and `page` now contain synchronous sink exceptions
+    instead of propagating them to callers or React interaction capture. Handle
+    delivery errors inside the sink if needed (#58).
 
 - **Fixed**
   - (placeholder)
