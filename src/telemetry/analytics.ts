@@ -20,7 +20,7 @@ export interface AnalyticsSink {
 export const trackPerf = (e: PerfEvent) => {
   // Preserve provided timestamp if present; otherwise add one in the sink (or here)
   const { ts, ...rest } = e;
-  activeSink.track({
+  dispatchTrack({
     name: "perf",
     props: rest,
     ts: ts ?? Date.now(),
@@ -67,8 +67,22 @@ export const setAnalyticsSink = (sink: AnalyticsSink) => {
   activeSink = sink;
 };
 
-export const track = (name: string, props?: Record<string, unknown>) =>
-  activeSink.track({ name, props, ts: Date.now() });
+// Keep event construction outside the guard. Only the sink handoff is optional.
+function dispatchTrack(event: AnalyticsEvent) {
+  try {
+    return activeSink.track(event);
+  } catch {
+    // Never report a failed handoff back through the same sink.
+  }
+}
 
-export const page = (name: string, props?: Record<string, unknown>) =>
-  activeSink.page?.(name, props);
+export const track = (name: string, props?: Record<string, unknown>) =>
+  dispatchTrack({ name, props, ts: Date.now() });
+
+export const page = (name: string, props?: Record<string, unknown>): void | undefined => {
+  try {
+    return activeSink.page?.(name, props);
+  } catch {
+    // A failed page handoff must leave navigation unaffected.
+  }
+};
